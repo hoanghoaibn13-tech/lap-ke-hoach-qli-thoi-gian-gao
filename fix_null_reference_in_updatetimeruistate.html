@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập Kế Hoạch Học Tập & Quản Lý Thời Gian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
+        @keyframes eqBounce { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+        .eq-bar { animation: eqBounce 0.8s ease-in-out infinite; }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; animation-duration: 0.65s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; animation-duration: 0.9s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.15s; animation-duration: 0.75s; }
+    </style>
+</head>
+<body id="appBody" class="bg-[#EAF4EF] text-slate-800 min-h-screen pb-20 relative transition-colors">
+
+    <!-- HEADER BANNER -->
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        <div id="mainHeaderBanner" class="bg-[#73A98B] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-white/20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-all">
+            <div class="absolute -right-6 -bottom-8 opacity-20 pointer-events-none text-white">
+                <i data-lucide="sprout" class="w-60 h-60"></i>
+            </div>
+
+            <div class="flex items-center gap-4 z-10 text-center md:text-left">
+                <div>
+                    <div class="flex items-center justify-center md:justify-start gap-2">
+                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-sm">Study Plan</h1>
+                        <span class="text-2xl">🌱</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-50 font-semibold mt-1 flex items-center justify-center md:justify-start gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i> Nỗ lực mỗi ngày để hướng đến thành công
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3 z-10 flex-nowrap shrink-0 overflow-x-auto max-w-full py-1">
+                <!-- Trophy Counter -->
+                <div class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold shadow-sm shrink-0">
+                    <span class="text-2xl filter drop-shadow">🏆</span>
+                    <div class="flex flex-col text-left">
+                        <span class="text-[9px] sm:text-[10px] uppercase tracking-wider text-emerald-100 font-extrabold leading-tight whitespace-nowrap">Tổng Cúp</span>
+                        <span class="text-base sm:text-lg leading-tight font-black text-amber-200" id="trophyCount">0</span>
+                    </div>
+                </div>
+
+                <!-- Nhắc nhở -->
+                <button type="button" onclick="requestNotificationPermission()" class="px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all flex items-center gap-1.5 text-xs font-semibold shrink-0 whitespace-nowrap">
+                    <i data-lucide="bell" class="w-4 h-4 text-amber-200"></i>
+                    <span>Nhắc nhở</span>
+                </button>
+
+                <!-- Chọn giao diện -->
+                <div class="relative inline-block text-left shrink-0">
+                    <select id="themeSelector" onchange="changeTheme(this.value)" class="appearance-none bg-emerald-900/40 border border-white/30 text-white py-2.5 pl-3 pr-8 rounded-2xl text-xs font-bold cursor-pointer focus:outline-none backdrop-blur-md shadow-sm transition-all whitespace-nowrap">
+                        <option value="pastel-green" class="text-slate-800">🌿 Xanh lá Pastel</option>
+                        <option value="pastel-blue" class="text-slate-800">🌊 Xanh biển Pastel</option>
+                        <option value="burgundy" class="text-slate-800">🍷 Đỏ Burgundy</option>
+                        <option value="dark-mode" class="text-slate-800">🌙 Tối Giản Dark</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-emerald-100">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </div>
+                </div>
+
+                <!-- Đăng nhập / Đồng bộ -->
+                <button type="button" onclick="openAuthModal()" id="authStatusBtn" class="px-3.5 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-md transition-all flex items-center gap-2 text-xs font-bold shrink-0 whitespace-nowrap shadow-sm">
+                    <i data-lucide="cloud" class="w-4 h-4 text-amber-200"></i>
+                    <span id="authButtonText">Đăng nhập / Đồng bộ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        <nav class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800 p-1.5 backdrop-blur-sm max-w-3xl mx-auto sm:mx-0">
+            <button type="button" onclick="switchTab('plan')" id="tab-plan" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-white text-slate-900 whitespace-nowrap">
+                <i data-lucide="list-todo" class="w-4 h-4"></i><span>Kế Hoạch</span>
+            </button>
+            <button type="button" onclick="switchTab('timer')" id="tab-timer" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 whitespace-nowrap">
+                <i data-lucide="timer" class="w-4 h-4"></i><span>Bấm Giờ</span>
+            </button>
+            <button type="button" onclick="switchTab('timetable')" id="tab-timetable" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 whitespace-nowrap">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Thời Khóa Biểu</span>
+            </button>
+            <button type="button" onclick="switchTab('history')" id="tab-history" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 whitespace-nowrap">
+                <i data-lucide="history" class="w-4 h-4"></i><span>Lịch Sử</span>
+            </button>
+            <button type="button" onclick="switchTab('notes')" id="tab-notes" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 whitespace-nowrap">
+                <i data-lucide="folder-kanban" class="w-4 h-4"></i><span>Ghi Chú</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        <!-- ==================== TAB 1: KẾ HOẠCH ==================== -->
+        <section id="content-plan" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm h-fit">
+                <div class="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Tạo Kế Hoạch Mới</h2>
+                </div>
+
+                <form onsubmit="addPlan(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Ngày Học</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="datePresetSelect" onchange="handleDatePresetChange()" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="today">📅 Hôm nay</option>
+                                <option value="tomorrow">☀️ Ngày mai</option>
+                                <option value="dayAfter">🌤️ Ngày kia</option>
+                                <option value="yesterday">⏪ Hôm qua</option>
+                            </select>
+                            <input type="date" id="planDateInput" onchange="renderPlans()" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 text-xs font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Môn học / Hoạt động</label>
+                        <select id="subjectSelect" onchange="handleSubjectChange()" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                            <option value="Toán">📐 Toán học</option>
+                            <option value="Văn">📖 Ngữ văn</option>
+                            <option value="Anh">🇬🇧 Tiếng Anh</option>
+                            <option value="Lý">⚡ Vật lý</option>
+                            <option value="Hóa">🧪 Hóa học</option>
+                            <option value="Sinh">🧬 Sinh học</option>
+                            <option value="Khác">✨ Khác (Tự nhập)</option>
+                        </select>
+                    </div>
+
+                    <div id="customSubjectGroup" class="hidden">
+                        <input type="text" id="customSubjectInput" placeholder="Nhập tên môn học / hoạt động..." class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Số lượng / Mục tiêu</span>
+                            <input type="checkbox" id="quantityToggle" onchange="toggleQuantityFields()" class="w-4 h-4 accent-emerald-600">
+                        </div>
+                        <div id="quantityFields" class="hidden grid grid-cols-2 gap-2">
+                            <input type="number" id="quantityAmountInput" min="1" placeholder="Số lượng" class="bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                            <input type="text" id="quantityUnitInput" placeholder="Đơn vị (bài, trang...)" class="bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Giờ bắt đầu cụ thể</span>
+                            <input type="checkbox" id="startTimeToggle" onchange="toggleStartTimeField()" class="w-4 h-4 accent-emerald-600">
+                        </div>
+                        <div id="startTimeGroup" class="hidden">
+                            <input type="time" id="startTimeInput" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Giới hạn thời gian (phút)</span>
+                            <input type="checkbox" id="limitToggle" onchange="toggleLimitFields()" class="w-4 h-4 accent-emerald-600">
+                        </div>
+                        <div id="limitFields" class="hidden">
+                            <input type="number" id="durationMinutes" min="5" step="5" placeholder="Số phút (VD: 45)" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Nhắc nhở</label>
+                        <select id="reminderSelect" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 text-xs font-semibold">
+                            <option value="0">Không nhắc nhở</option>
+                            <option value="15">Trước 15 phút</option>
+                            <option value="30">Trước 30 phút</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Thêm Vào Kế Hoạch
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm min-h-[420px]">
+                <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Danh Sách Kế Hoạch</h2>
+                    <span id="completedBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">0/0 Đã xong</span>
+                </div>
+
+                <div id="emptyPlanState" class="flex flex-col items-center justify-center py-16 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center mb-3">
+                        <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+                    </div>
+                    <p class="text-sm font-bold text-slate-600 dark:text-slate-300">Chưa có kế hoạch nào cho ngày này</p>
+                    <p class="text-xs text-slate-400 mt-1">Thêm mục tiêu học tập ở cột bên trái để bắt đầu nhận Cúp 🏆</p>
+                </div>
+
+                <div id="uncompletedSection" class="hidden space-y-2.5 mb-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Chưa Hoàn Thành</span>
+                        <span id="uncompletedCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">0</span>
+                    </div>
+                    <div id="uncompletedPlanList" class="space-y-2.5"></div>
+                </div>
+
+                <div id="completedSection" class="hidden space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Đã Hoàn Thành</span>
+                        <span id="completedCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0</span>
+                    </div>
+                    <div id="completedPlanList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: BẤM GIỜ ==================== -->
+        <section id="content-timer" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col items-center text-center">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Phiên Tập Trung</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="timerSubjectSelect" onchange="handleTimerSubjectChange()" class="bg-slate-100 dark:bg-slate-700 dark:text-white rounded-xl px-3 py-1.5 text-xs font-bold">
+                            <option value="Toán">📐 Toán học</option>
+                            <option value="Văn">📖 Ngữ văn</option>
+                            <option value="Anh">🇬🇧 Tiếng Anh</option>
+                            <option value="Lý">⚡ Vật lý</option>
+                            <option value="Hóa">🧪 Hóa học</option>
+                            <option value="Sinh">🧬 Sinh học</option>
+                            <option value="Sử">🏛️ Lịch sử</option>
+                            <option value="Địa">🌍 Địa lý</option>
+                            <option value="GDCD">⚖️ GDCD</option>
+                            <option value="Tin">💻 Tin học</option>
+                            <option value="Khác">✨ Khác (Tự nhập)</option>
+                        </select>
+                        <input type="text" id="timerCustomSubjectInput" oninput="handleTimerCustomSubjectInput()" placeholder="Nhập tên môn..." class="hidden bg-slate-100 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-1.5 text-xs font-bold w-36 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-500 mb-5">Mỗi 60 phút học tập trung nhận ngay <span class="font-bold text-amber-600">+10 Cúp 🏆</span></p>
+
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-2">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="44" stroke-width="7" class="stroke-slate-100 dark:stroke-slate-700 fill-none"/>
+                        <circle id="timerProgressCircle" cx="50" cy="50" r="44" stroke-width="7"
+                                stroke-dasharray="276.46" stroke-dashoffset="276.46" stroke-linecap="round"
+                                class="stroke-emerald-500 fill-none transition-all duration-300"/>
+                    </svg>
+
+                    <div class="absolute flex flex-col items-center">
+                        <span id="timerDisplay" class="text-4xl sm:text-5xl font-extrabold tracking-tight font-mono text-slate-800 dark:text-slate-100">00:00:00</span>
+                        <span id="timerSubtext" class="text-xs font-bold text-slate-400 mt-2 uppercase tracking-widest">SẴN SÀNG</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-3 mt-4">
+                    <button type="button" id="btnStartTimer" onclick="startTimer()" class="py-3 px-7 rounded-2xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all">Bắt Đầu</button>
+                    <button type="button" id="btnPauseTimer" onclick="pauseTimer()" class="hidden py-3 px-7 rounded-2xl font-bold text-white bg-amber-500 hover:bg-amber-600 shadow-md transition-all">Tạm Dừng</button>
+                    <button type="button" id="btnStopTimer" onclick="stopTimer()" class="py-3 px-5 rounded-2xl font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 transition-all">Kết Thúc & Lưu</button>
+                </div>
+
+                <!-- Trình phát nhạc nền tập trung -->
+                <div class="w-full mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 text-left space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleFocusAudio()" class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 hover:bg-emerald-100 transition-all">
+                                <i id="focusAudioPlayIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                            <div>
+                                <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Nhạc nền tập trung</p>
+                                <p id="customAudioFileName" class="text-[10px] text-slate-400">Âm thanh thư giãn tích hợp</p>
+                            </div>
+                        </div>
+                        <div id="audioEqualizer" class="hidden items-end gap-0.5 h-4">
+                            <span class="eq-bar w-1 bg-emerald-500 rounded-full"></span>
+                            <span class="eq-bar w-1 bg-emerald-500 rounded-full"></span>
+                            <span class="eq-bar w-1 bg-emerald-500 rounded-full"></span>
+                            <span class="eq-bar w-1 bg-emerald-500 rounded-full"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="audioModeSelect" onchange="selectAudioMode(this.value)" class="bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 text-xs font-bold">
+                            <option value="lofi">🎹 Giai điệu Lo-fi nhẹ</option>
+                            <option value="rain">🌧️ Tiếng mưa rơi</option>
+                            <option value="fire">🔥 Lửa trại ấm áp</option>
+                            <option value="alpha">🧠 Sóng Alpha tập trung</option>
+                        </select>
+                        <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2">
+                            <i data-lucide="volume-1" class="w-3.5 h-3.5 text-slate-400"></i>
+                            <input type="range" id="focusAudioVolume" min="0" max="100" value="50" oninput="changeFocusAudioVolume(this.value)" class="w-full accent-emerald-600">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="url" id="customAudioUrlInput" placeholder="Dán link YouTube hoặc file .mp3..." class="flex-1 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 text-xs">
+                        <button type="button" onclick="playAudioFromUrl()" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Phát</button>
+                        <label class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold cursor-pointer flex items-center">
+                            <span>Tải MP3</span>
+                            <input type="file" accept="audio/*" onchange="handleCustomAudioUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div id="youtubePlayerContainer" class="hidden rounded-2xl overflow-hidden aspect-video border border-slate-200">
+                        <div id="youtubeIframeWrapper" class="w-full h-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4 h-fit">
+                <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">Thống Kê Hôm Nay</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40">
+                        <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Tổng thời gian</p>
+                        <p id="totalStudyTimeToday" class="text-sm font-extrabold text-slate-800 dark:text-slate-100 mt-1">0 giây</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/40">
+                        <p class="text-[11px] font-bold text-amber-700 dark:text-amber-300">Phần thưởng</p>
+                        <p id="timerCupsEarned" class="text-sm font-extrabold text-slate-800 dark:text-slate-100 mt-1">0 Cúp hôm nay</p>
+                    </div>
+                </div>
+                <div id="subjectStatsList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: THỜI KHÓA BIỂU ==================== -->
+        <section id="content-timetable" class="tab-content hidden bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">Thời Khóa Biểu Tuần</h2>
+                    <p class="text-xs text-slate-400">Quản lý lịch học các ngày trong tuần</p>
+                </div>
+                <button type="button" onclick="openAddLessonModal()" class="py-2.5 px-4 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 text-xs flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Thêm Tiết Học
+                </button>
+            </div>
+            <div id="timetableGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+        </section>
+
+        <!-- ==================== TAB 4: LỊCH SỬ ==================== -->
+        <section id="content-history" class="tab-content hidden space-y-6">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">Lịch Sử & Thống Kê Học Tập</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="historyDateFilter" onchange="handleHistoryFilterChange()" class="bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 text-xs font-bold">
+                            <option value="all">Tất cả thời gian</option>
+                            <option value="today">Hôm nay</option>
+                            <option value="custom">Chọn ngày...</option>
+                        </select>
+                        <input type="date" id="historyCustomDateInput" onchange="renderHistory()" class="hidden bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                        <button type="button" onclick="openClearHistoryModal()" class="py-2 px-3 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 text-xs">Xóa tất cả</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-700">
+                        <p class="text-xs font-bold text-slate-400">Tổng Thời Gian Học</p>
+                        <p id="historyTotalTime" class="text-lg font-extrabold text-emerald-600 mt-1">0 giây</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-700">
+                        <p class="text-xs font-bold text-slate-400">Số Phiên Hoàn Thành</p>
+                        <p id="historyTotalSessions" class="text-lg font-extrabold text-slate-800 dark:text-slate-100 mt-1">0 phiên</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-700">
+                        <p class="text-xs font-bold text-slate-400">Cúp Đã Nhận</p>
+                        <p id="historyTotalCups" class="text-lg font-extrabold text-amber-600 mt-1">0 🏆</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-900/30 border border-slate-200/70 dark:border-slate-700">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Biểu Đồ Giờ Học Trong Tuần</p>
+                    <div id="studyBarChartContainer"></div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-700">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 uppercase font-extrabold">
+                                <th class="py-3 px-4">Ngày</th>
+                                <th class="py-3 px-4">Khung giờ</th>
+                                <th class="py-3 px-4">Môn học</th>
+                                <th class="py-3 px-4">Thời lượng</th>
+                                <th class="py-3 px-4 text-right">Phần thưởng</th>
+                                <th class="py-3 px-4 text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: GHI CHÚ KIỂU THIS PC / FILE EXPLORER ==================== -->
+        <section id="content-notes" class="tab-content hidden space-y-5">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm overflow-hidden">
+                <!-- Thanh công cụ trên cùng kiểu Windows File Explorer -->
+                <div class="bg-slate-50/90 dark:bg-slate-900/60 px-4 sm:px-6 py-3 border-b border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <!-- Nút Quay lại / Lên thư mục cha -->
+                        <button type="button" id="explorerBackBtn" onclick="navigateExplorerBack()" disabled class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-all shrink-0" title="Quay lại thư mục gốc">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+
+                        <!-- Thanh địa chỉ Breadcrumb kiểu This PC -->
+                        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 min-w-0 flex-1 shadow-2xs overflow-x-auto whitespace-nowrap">
+                            <i data-lucide="monitor" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                            <span class="text-slate-400">This PC</span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                            <button type="button" onclick="navigateExplorerRoot()" class="hover:text-emerald-600 transition-colors font-extrabold">Ghi Chú</button>
+                            <span id="explorerBreadcrumbFolder" class="hidden items-center gap-1.5">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                <span id="explorerCurrentFolderName" class="text-emerald-600 dark:text-emerald-400 font-extrabold truncate max-w-[180px] sm:max-w-xs"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Nút hành động bên phải (Thay đổi theo ngữ cảnh trong/ngoài thư mục) -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="btnExplorerNewFolder" onclick="promptCreateNewFolder()" class="py-2 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5">
+                            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                            <span>Thư mục mới</span>
+                        </button>
+                        <button type="button" id="btnExplorerNewNote" onclick="openNoteEditorModal(null)" class="hidden py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                            <span>Tạo ghi chú mới</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khu vực nội dung chính của File Explorer -->
+                <div class="p-5 sm:p-6 min-h-[420px]">
+                    <!-- Thanh nhập tạo thư mục nhanh kiểu inline -->
+                    <div id="inlineNewFolderBar" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 flex flex-wrap items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="folder" class="w-5 h-5 fill-amber-400/40"></i>
+                        </div>
+                        <input type="text" id="inlineNewFolderInput" onkeydown="handleInlineFolderKeydown(event)" placeholder="Nhập tên thư mục mới rồi nhấn Enter" class="flex-1 min-w-[200px] bg-white dark:bg-slate-800 dark:text-white border border-amber-300 dark:border-amber-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="confirmCreateNewFolder()" class="py-2 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs">Tạo</button>
+                            <button type="button" onclick="cancelCreateNewFolder()" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 text-xs font-bold">Hủy</button>
+                        </div>
+                    </div>
+
+                    <!-- CHẾ ĐỘ 1: DANH SÁCH THƯ MỤC Ở NGOÀI (ROOT VIEW) -->
+                    <div id="explorerRootView">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Thư mục của tôi</span>
+                            <span id="explorerFolderCountLabel" class="text-[11px] font-bold text-slate-500">0 thư mục</span>
+                        </div>
+
+                        <div id="explorerFoldersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+
+                        <div id="explorerEmptyFoldersState" class="hidden flex-col items-center justify-center py-16 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-900/20 text-amber-500 flex items-center justify-center mb-3 border border-amber-200/70 dark:border-amber-800/50">
+                                <i data-lucide="folder-open" class="w-8 h-8"></i>
+                            </div>
+                            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Thư mục này đang trống</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-xs">Bấm nút <span class="font-bold text-amber-600">+ Thư mục mới</span> ở thanh công cụ phía trên để tạo thư mục cho từng môn học.</p>
+                        </div>
+                    </div>
+
+                    <!-- CHẾ ĐỘ 2: BÊN TRONG MỘT THƯ MỤC (FOLDER CONTENT VIEW) -->
+                    <div id="explorerFolderContentView" class="hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Danh sách tệp ghi chú</span>
+                            <span id="explorerNoteCountLabel" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">0 ghi chú</span>
+                        </div>
+
+                        <div id="explorerNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+                        <div id="explorerEmptyNotesState" class="hidden flex-col items-center justify-center py-16 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 flex items-center justify-center mb-3 border border-emerald-200/70 dark:border-emerald-800/50">
+                                <i data-lucide="file-text" class="w-8 h-8"></i>
+                            </div>
+                            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Chưa có ghi chú nào trong thư mục này</p>
+                            <p class="text-xs text-slate-400 mt-1 max-w-xs">Bấm nút <span class="font-bold text-emerald-600">+ Tạo ghi chú mới</span> ở góc trên bên phải để thêm ghi chú.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL CHỈNH SỬA NHIỆM VỤ KẾ HOẠCH -->
+    <div id="editPlanModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-md border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base">Chỉnh Sửa Nhiệm Vụ</h3>
+                <button type="button" onclick="closeEditPlanModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedPlan(event)" class="space-y-3.5">
+                <input type="hidden" id="editPlanId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Ngày học</label>
+                    <input type="date" id="editPlanDateInput" required class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Môn học / Hoạt động</label>
+                    <input type="text" id="editPlanSubjectInput" required class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-bold">
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Số lượng / Mục tiêu</span>
+                    <input type="checkbox" id="editQuantityToggle" onchange="toggleEditQuantityFields()" class="w-4 h-4 accent-emerald-600">
+                </div>
+                <div id="editQuantityFields" class="hidden grid grid-cols-2 gap-2">
+                    <input type="number" id="editQuantityAmountInput" min="1" placeholder="Số lượng" class="bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                    <input type="text" id="editQuantityUnitInput" placeholder="Đơn vị" class="bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Giờ bắt đầu</span>
+                    <input type="checkbox" id="editStartTimeToggle" onchange="toggleEditStartTimeField()" class="w-4 h-4 accent-emerald-600">
+                </div>
+                <div id="editStartTimeGroup" class="hidden">
+                    <input type="time" id="editStartTimeInput" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Giới hạn thời gian (phút)</span>
+                    <input type="checkbox" id="editLimitToggle" onchange="toggleEditLimitFields()" class="w-4 h-4 accent-emerald-600">
+                </div>
+                <div id="editLimitFields" class="hidden">
+                    <input type="number" id="editDurationMinutes" min="5" step="5" placeholder="Phút" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Nhắc nhở</label>
+                    <select id="editReminderSelect" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                        <option value="0">Không nhắc nhở</option>
+                        <option value="15">Trước 15 phút</option>
+                        <option value="30">Trước 30 phút</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" onclick="closeEditPlanModal()" class="py-2 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 text-xs">Hủy</button>
+                    <button type="submit" class="py-2 px-4 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 text-xs">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL SOẠN THẢO / CHỈNH SỬA TỆP GHI CHÚ -->
+    <div id="noteEditorModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-xl border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 shrink-0">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="noteModalHeaderTitle" class="font-bold text-slate-800 dark:text-slate-100 text-base truncate">Ghi Chú Mới</h3>
+                        <p id="noteModalFolderSubtitle" class="text-[11px] font-semibold text-slate-400 truncate"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNoteEditorModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="noteEditorModalForm" onsubmit="saveNoteFromModal(event)" class="space-y-3.5">
+                <input type="hidden" id="modalEditingNoteId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Tiêu đề tệp ghi chú</label>
+                    <input type="text" id="modalNoteTitleInput" required placeholder="Nhập tiêu đề ghi chú..." class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Nội dung ghi chú</label>
+                    <textarea id="modalNoteContentInput" rows="10" required placeholder="Ghi chép kiến thức, công thức, ý chính tại đây..." class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="btnModalDeleteNote" onclick="deleteNoteFromModal()" class="hidden py-2 px-3.5 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Xóa tệp</span>
+                    </button>
+
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeNoteEditorModal()" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 text-xs">Đóng</button>
+                        <button type="submit" class="py-2.5 px-5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm text-xs flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>Lưu Ghi Chú</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ĐỔI TÊN THƯ MỤC -->
+    <div id="renameFolderModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base">Đổi Tên Thư Mục</h3>
+                <button type="button" onclick="closeRenameFolderModal()" class="text-slate-400 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveRenamedFolder(event)" class="space-y-3">
+                <input type="hidden" id="renameFolderIdInput">
+                <input type="text" id="renameFolderNameInput" required placeholder="Nhập tên mới cho thư mục..." class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeRenameFolderModal()" class="py-2 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 text-xs">Hủy</button>
+                    <button type="submit" class="py-2 px-4 rounded-xl font-bold text-white bg-amber-500 hover:bg-amber-600 text-xs">Lưu tên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM TIẾT HỌC THỜI KHÓA BIỂU -->
+    <div id="lessonModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-md border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base">Thêm Tiết Học Vào Thời Khóa Biểu</h3>
+                <button type="button" onclick="closeLessonModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveTimetableLesson(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Thứ trong tuần</label>
+                    <select id="modalDaySelect" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        <option value="Mon">Thứ 2</option>
+                        <option value="Tue">Thứ 3</option>
+                        <option value="Wed">Thứ 4</option>
+                        <option value="Thu">Thứ 5</option>
+                        <option value="Fri">Thứ 6</option>
+                        <option value="Sat">Thứ 7</option>
+                        <option value="Sun">Chủ Nhật</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">Tên môn học / tiết học</label>
+                    <input type="text" id="modalSubjectInput" required placeholder="VD: Toán đại số, Tiếng Anh..." class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Màu nhãn</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="lessonColor" value="emerald" checked class="sr-only peer">
+                            <div class="py-2 rounded-xl text-center text-xs font-bold bg-emerald-100 text-emerald-800 border-2 border-transparent peer-checked:border-emerald-600">Xanh lá</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="lessonColor" value="sky" class="sr-only peer">
+                            <div class="py-2 rounded-xl text-center text-xs font-bold bg-sky-100 text-sky-800 border-2 border-transparent peer-checked:border-sky-600">Xanh biển</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="lessonColor" value="amber" class="sr-only peer">
+                            <div class="py-2 rounded-xl text-center text-xs font-bold bg-amber-100 text-amber-800 border-2 border-transparent peer-checked:border-amber-600">Vàng cam</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="lessonColor" value="rose" class="sr-only peer">
+                            <div class="py-2 rounded-xl text-center text-xs font-bold bg-rose-100 text-rose-800 border-2 border-transparent peer-checked:border-rose-600">Hồng đỏ</div>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" onclick="closeLessonModal()" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 text-xs">Hủy</button>
+                    <button type="submit" class="py-2.5 px-5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 text-xs">Lưu Tiết Học</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN XÓA TOÀN BỘ LỊCH SỬ -->
+    <div id="clearHistoryModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base">Xóa Toàn Bộ Lịch Sử?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hành động này sẽ xóa tất cả các phiên bấm giờ đã lưu trong lịch sử học tập.</p>
+            </div>
+            <div class="flex justify-center gap-2 pt-2">
+                <button type="button" onclick="closeClearHistoryModal()" class="py-2.5 px-4 rounded-xl font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 text-xs">Hủy bỏ</button>
+                <button type="button" onclick="confirmClearHistory()" class="py-2.5 px-5 rounded-xl font-bold text-white bg-red-600 hover:bg-red-700 text-xs">Xác nhận xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ / ĐỒNG BỘ -->
+    <div id="authModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-md border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base">Đồng bộ tài khoản & Sao lưu</h3>
+                <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="authLoggedOutView" class="space-y-3">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Đăng nhập cùng một email trên nhiều thiết bị hoặc xuất/nhập file sao lưu JSON để chuyển dữ liệu giữa máy tính và điện thoại.</p>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Email của bạn</label>
+                    <input type="email" id="authEmailInput" placeholder="example@email.com" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Mật khẩu / Mã đồng bộ</label>
+                    <input type="password" id="authPasswordInput" placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="handleLogin()" class="flex-1 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 text-xs">Đăng nhập</button>
+                    <button type="button" onclick="handleRegister()" class="flex-1 py-2.5 rounded-xl font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-xs border border-emerald-200">Đăng ký mới</button>
+                </div>
+            </div>
+
+            <div id="authLoggedInView" class="hidden space-y-4 text-center py-2">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Bạn đang đăng nhập với tài khoản:</p>
+                    <p id="currentUserEmailDisplay" class="font-bold text-sm text-slate-800 dark:text-slate-100 mt-1"></p>
+                </div>
+                <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 text-xs">Đăng xuất tài khoản</button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex gap-2">
+                <button type="button" onclick="exportBackupJson()" class="flex-1 py-2 px-3 rounded-xl font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất file (.json)
+                </button>
+                <button type="button" onclick="importBackupJson()" class="flex-1 py-2 px-3 rounded-xl font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Nhập file (.json)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST BANNER -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 max-w-sm">
+        <span id="toastIcon">🎉</span>
+        <p id="toastMessage" class="text-xs font-bold"></p>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        const STORAGE_KEY = 'STUDY_PLANNER_CLOUD_DATA_V6';
+
+        let appState = {
+            user: null,
+            trophies: 0,
+            theme: 'pastel-green',
+            plans: [],
+            studySessions: [],
+            timerState: { isRunning: false, startTime: null, sessionStartClock: null, elapsedMs: 0, rewardedCycles: 0, subject: 'Toán' },
+            audioSettings: { mode: 'lofi', volume: 50, customUrl: '' },
+            timetable: { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] },
+            noteFolders: [],
+            notesData: {
+                activeSubjectId: null,
+                subjects: []
+            }
+        };
+
+        let timerInterval = null;
+        let toastTimeout = null;
+        let customAudioElement = null;
+        let urlAudioElement = null;
+        let focusAudioPlaying = false;
+        let audioCtx = null;
+        let synthInterval = null;
+        let noiseNode = null;
+        let masterGain = null;
+
+        function initAudioUI() {
+            const modeSel = document.getElementById('audioModeSelect');
+            const volSlider = document.getElementById('focusAudioVolume');
+            const urlInput = document.getElementById('customAudioUrlInput');
+            if (modeSel && appState.audioSettings?.mode) modeSel.value = appState.audioSettings.mode;
+            if (volSlider && typeof appState.audioSettings?.volume === 'number') volSlider.value = appState.audioSettings.volume;
+            if (urlInput && appState.audioSettings?.customUrl) urlInput.value = appState.audioSettings.customUrl;
+        }
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new Ctx();
+                masterGain = audioCtx.createGain();
+                const vol = (document.getElementById('focusAudioVolume')?.value ?? 50) / 100;
+                masterGain.gain.value = vol * 0.35;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function stopSynthesizedAudio() {
+            if (synthInterval) {
+                clearInterval(synthInterval);
+                synthInterval = null;
+            }
+            if (noiseNode) {
+                try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {}
+                noiseNode = null;
+            }
+        }
+
+        function startSynthesizedMode(mode) {
+            stopSynthesizedAudio();
+            ensureAudioContext();
+
+            if (mode === 'rain' || mode === 'fire') {
+                const bufferSize = audioCtx.sampleRate * 2;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                let lastOut = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    data[i] = (lastOut + 0.04 * white) / 1.04;
+                    lastOut = data[i];
+                    data[i] *= 2.5;
+                }
+                const source = audioCtx.createBufferSource();
+                source.buffer = buffer;
+                source.loop = true;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = mode === 'rain' ? 'bandpass' : 'lowpass';
+                filter.frequency.value = mode === 'rain' ? 950 : 320;
+                if (mode === 'rain') filter.Q.value = 0.6;
+
+                source.connect(filter);
+                filter.connect(masterGain);
+                source.start();
+                noiseNode = source;
+            } else if (mode === 'alpha') {
+                const oscLeft = audioCtx.createOscillator();
+                const oscRight = audioCtx.createOscillator();
+                oscLeft.type = 'sine';
+                oscRight.type = 'sine';
+                oscLeft.frequency.value = 200;
+                oscRight.frequency.value = 210;
+                const gain = audioCtx.createGain();
+                gain.gain.value = 0.25;
+                oscLeft.connect(gain);
+                oscRight.connect(gain);
+                gain.connect(masterGain);
+                oscLeft.start();
+                oscRight.start();
+                synthInterval = setInterval(() => {}, 60000);
+                const origStop = stopSynthesizedAudio;
+                stopSynthesizedAudio = function() {
+                    try { oscLeft.stop(); oscRight.stop(); } catch (e) {}
+                    clearInterval(synthInterval);
+                    synthInterval = null;
+                    stopSynthesizedAudio = origStop;
+                };
+            } else {
+                const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+                let idx = 0;
+                const playChordNote = () => {
+                    if (!audioCtx || !focusAudioPlaying) return;
+                    const osc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = notes[idx % notes.length];
+                    idx++;
+                    const now = audioCtx.currentTime;
+                    noteGain.gain.setValueAtTime(0.001, now);
+                    noteGain.gain.exponentialRampToValueAtTime(0.35, now + 0.08);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+                    osc.connect(noteGain);
+                    noteGain.connect(masterGain);
+                    osc.start(now);
+                    osc.stop(now + 1.45);
+                };
+                playChordNote();
+                synthInterval = setInterval(playChordNote, 1200);
+            }
+        }
+
+        function setAudioPlayingUI(playing) {
+            focusAudioPlaying = playing;
+            const icon = document.getElementById('focusAudioPlayIcon');
+            const eq = document.getElementById('audioEqualizer');
+            if (icon) {
+                icon.setAttribute('data-lucide', playing ? 'volume-x' : 'volume-2');
+                lucide.createIcons();
+            }
+            if (eq) {
+                eq.classList.toggle('hidden', !playing);
+                eq.classList.toggle('flex', playing);
+            }
+        }
+
+        function toggleFocusAudio() {
+            if (urlAudioElement && urlAudioElement.src) {
+                if (focusAudioPlaying) {
+                    urlAudioElement.pause();
+                    setAudioPlayingUI(false);
+                } else {
+                    urlAudioElement.play().then(() => setAudioPlayingUI(true)).catch(() => {});
+                }
+                return;
+            }
+            if (customAudioElement && customAudioElement.src) {
+                if (focusAudioPlaying) {
+                    customAudioElement.pause();
+                    setAudioPlayingUI(false);
+                } else {
+                    customAudioElement.play().then(() => setAudioPlayingUI(true)).catch(() => {});
+                }
+                return;
+            }
+            if (focusAudioPlaying) {
+                stopSynthesizedAudio();
+                setAudioPlayingUI(false);
+            } else {
+                const mode = document.getElementById('audioModeSelect')?.value || 'lofi';
+                startSynthesizedMode(mode);
+                setAudioPlayingUI(true);
+            }
+        }
+
+        function selectAudioMode(mode) {
+            appState.audioSettings.mode = mode;
+            saveLocalStorage();
+            if (urlAudioElement) { urlAudioElement.pause(); urlAudioElement = null; }
+            if (customAudioElement) { customAudioElement.pause(); }
+            closeYoutubePlayer();
+            startSynthesizedMode(mode);
+            setAudioPlayingUI(true);
+        }
+
+        function changeFocusAudioVolume(val) {
+            const num = Number(val) || 0;
+            appState.audioSettings.volume = num;
+            saveLocalStorage();
+            if (masterGain && audioCtx) {
+                masterGain.gain.setTargetAtTime((num / 100) * 0.35, audioCtx.currentTime, 0.03);
+            }
+            if (urlAudioElement) urlAudioElement.volume = num / 100;
+            if (customAudioElement) customAudioElement.volume = num / 100;
+        }
+
+        function extractYoutubeId(url) {
+            if (!url) return null;
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function playAudioFromUrl() {
+            const input = document.getElementById('customAudioUrlInput');
+            const rawUrl = (input ? input.value : '').trim();
+            if (!rawUrl) {
+                showToast('Vui lòng dán đường dẫn nhạc (.mp3 hoặc YouTube)!', '🔗');
+                return;
+            }
+            appState.audioSettings.customUrl = rawUrl;
+            saveLocalStorage();
+            stopSynthesizedAudio();
+            if (customAudioElement) customAudioElement.pause();
+
+            const ytId = extractYoutubeId(rawUrl);
+            if (ytId) {
+                if (urlAudioElement) { urlAudioElement.pause(); urlAudioElement = null; }
+                const container = document.getElementById('youtubePlayerContainer');
+                const wrapper = document.getElementById('youtubeIframeWrapper');
+                if (container && wrapper) {
+                    container.classList.remove('hidden');
+                    wrapper.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${escapeHtml(ytId)}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                }
+                setAudioPlayingUI(true);
+                showToast('Đang phát nhạc từ YouTube!', '▶️');
+                return;
+            }
+
+            closeYoutubePlayer();
+            if (!urlAudioElement) {
+                urlAudioElement = new Audio();
+                urlAudioElement.loop = true;
+            }
+            urlAudioElement.src = rawUrl;
+            urlAudioElement.volume = (document.getElementById('focusAudioVolume')?.value ?? 50) / 100;
+            urlAudioElement.play().then(() => {
+                setAudioPlayingUI(true);
+                showToast('Đang phát nhạc từ liên kết!', '🎵');
+            }).catch(() => {
+                showToast('Không thể phát trực tiếp liên kết này. Hãy thử link .mp3 khác hoặc YouTube.', '⚠️');
+            });
+        }
+
+        function closeYoutubePlayer() {
+            const container = document.getElementById('youtubePlayerContainer');
+            const wrapper = document.getElementById('youtubeIframeWrapper');
+            if (wrapper) wrapper.innerHTML = '';
+            if (container) container.classList.add('hidden');
+        }
+
+        function copyCurrentAudioUrl() {
+            const val = (document.getElementById('customAudioUrlInput')?.value || appState.audioSettings?.customUrl || '').trim();
+            if (!val) {
+                showToast('Chưa có đường dẫn nào để sao chép!', 'ℹ️');
+                return;
+            }
+            const temp = document.createElement('textarea');
+            temp.value = val;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép liên kết nhạc!', '📋');
+            } catch (e) {
+                showToast('Không thể sao chép liên kết.', '⚠️');
+            }
+            temp.remove();
+        }
+
+        function handleCustomAudioUpload(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            stopSynthesizedAudio();
+            if (urlAudioElement) { urlAudioElement.pause(); urlAudioElement = null; }
+            closeYoutubePlayer();
+
+            const objUrl = URL.createObjectURL(file);
+            if (!customAudioElement) {
+                customAudioElement = new Audio();
+                customAudioElement.loop = true;
+            }
+            customAudioElement.src = objUrl;
+            customAudioElement.volume = (document.getElementById('focusAudioVolume')?.value ?? 50) / 100;
+            const nameLabel = document.getElementById('customAudioFileName');
+            if (nameLabel) nameLabel.innerText = file.name;
+
+            customAudioElement.play().then(() => {
+                setAudioPlayingUI(true);
+                showToast(`Đang phát: ${file.name}`, '🎧');
+            }).catch(() => {});
+        }
+
+        window.onload = function() {
+            loadLocalStorage();
+            normalizeNoteFoldersState();
+            initDatePresets();
+            initAudioUI();
+            renderPlans();
+            renderStats();
+            renderTimetable();
+            renderHistory();
+            renderNotesSection();
+            applyTheme(appState.theme);
+            restoreTimerState();
+            updateAuthUI();
+            lucide.createIcons();
+        };
+
+        function saveLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            // Nếu người dùng đã đăng nhập, tự động đồng bộ lên bộ nhớ đám mây giả lập theo tài khoản
+            if (appState.user) {
+                localStorage.setItem(`CLOUD_SYNC_${appState.user}`, JSON.stringify(appState));
+            }
+        }
+
+        function loadLocalStorage() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    const parsed = JSON.parse(data);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        plans: Array.isArray(parsed.plans) ? parsed.plans : [],
+                        studySessions: Array.isArray(parsed.studySessions) ? parsed.studySessions : [],
+                        timetable: {
+                            Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [],
+                            ...(parsed.timetable || {})
+                        },
+                        timerState: { ...appState.timerState, ...(parsed.timerState || {}) },
+                        audioSettings: { ...appState.audioSettings, ...(parsed.audioSettings || {}) },
+                        noteFolders: Array.isArray(parsed.noteFolders)
+                            ? parsed.noteFolders
+                            : (Array.isArray(parsed.notesData?.subjects) ? parsed.notesData.subjects : []),
+                        notesData: {
+                            activeSubjectId: parsed.notesData?.activeSubjectId || null,
+                            subjects: Array.isArray(parsed.noteFolders)
+                                ? parsed.noteFolders
+                                : (Array.isArray(parsed.notesData?.subjects) ? parsed.notesData.subjects : [])
+                        }
+                    };
+                } catch (e) {
+                    console.error("Error loading state", e);
+                }
+            }
+            const trophyEl = document.getElementById('trophyCount');
+            if (trophyEl) trophyEl.innerText = appState.trophies || 0;
+
+            const themeSel = document.getElementById('themeSelector');
+            if (themeSel) themeSel.value = appState.theme || 'pastel-green';
+
+            const timerSubjSel = document.getElementById('timerSubjectSelect');
+            const timerCustomInp = document.getElementById('timerCustomSubjectInput');
+            if (timerSubjSel && appState.timerState.subject) {
+                const presetExists = Array.from(timerSubjSel.options).some(opt => opt.value === appState.timerState.subject && opt.value !== 'Khác');
+                if (presetExists) {
+                    timerSubjSel.value = appState.timerState.subject;
+                    if (timerCustomInp) timerCustomInp.classList.add('hidden');
+                } else {
+                    timerSubjSel.value = 'Khác';
+                    if (timerCustomInp) {
+                        timerCustomInp.value = appState.timerState.subject === 'Khác' ? '' : appState.timerState.subject;
+                        timerCustomInp.classList.remove('hidden');
+                    }
+                }
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const activeContent = document.getElementById(`content-${tabId}`);
+            if (activeContent) activeContent.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap';
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white whitespace-nowrap';
+            }
+
+            if (tabId === 'history') renderHistory();
+            if (tabId === 'timer') renderStats();
+            if (tabId === 'timetable') renderTimetable();
+            if (tabId === 'notes') renderNotesSection();
+            lucide.createIcons();
+        }
+
+        function changeTheme(themeName) {
+            appState.theme = themeName;
+            saveLocalStorage();
+            applyTheme(themeName);
+        }
+
+        function applyTheme(themeName) {
+            const body = document.getElementById('appBody');
+            const banner = document.getElementById('mainHeaderBanner');
+            const htmlEl = document.documentElement;
+            if (!body || !banner) return;
+
+            htmlEl.classList.remove('dark');
+
+            if (themeName === 'pastel-blue') {
+                body.className = "bg-[#EFF6FF] text-slate-800 min-h-screen pb-20 relative transition-colors";
+                banner.className = "bg-[#0284C7] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-white/20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-all";
+            } else if (themeName === 'burgundy') {
+                body.className = "bg-[#FDF2F4] text-slate-800 min-h-screen pb-20 relative transition-colors";
+                banner.className = "bg-[#881337] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-white/20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-all";
+            } else if (themeName === 'dark-mode') {
+                htmlEl.classList.add('dark');
+                body.className = "bg-[#0F172A] text-slate-100 min-h-screen pb-20 relative transition-colors";
+                banner.className = "bg-[#1E293B] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-700 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-all";
+            } else {
+                body.className = "bg-[#EAF4EF] text-slate-800 min-h-screen pb-20 relative transition-colors";
+                banner.className = "bg-[#73A98B] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-white/20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-all";
+            }
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Trình duyệt của bạn không hỗ trợ thông báo đẩy.', '🔔');
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    showToast('Đã bật thông báo nhắc nhở học tập!', '🔔');
+                } else {
+                    showToast('Bạn đã từ chối quyền thông báo trên trình duyệt.', '🔕');
+                }
+            });
+        }
+
+        // --- DATE HELPERS ---
+        function getLocalDateStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatDurationText(totalSeconds) {
+            const hrs = Math.floor(totalSeconds / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            const parts = [];
+            if (hrs > 0) parts.push(`${hrs} giờ`);
+            if (mins > 0) parts.push(`${mins} phút`);
+            if (secs > 0 || parts.length === 0) parts.push(`${secs} giây`);
+            return parts.join(' ');
+        }
+
+        // --- TAB 1: KẾ HOẠCH HỌC TẬP ---
+        function initDatePresets() {
+            const dateInput = document.getElementById('planDateInput');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = getLocalDateStr(0);
+            }
+            const timeInput = document.getElementById('startTimeInput');
+            if (timeInput && !timeInput.value) {
+                const now = new Date();
+                timeInput.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            }
+        }
+
+        function handleDatePresetChange() {
+            const preset = document.getElementById('datePresetSelect').value;
+            const dateInput = document.getElementById('planDateInput');
+            if (preset === 'today') dateInput.value = getLocalDateStr(0);
+            else if (preset === 'tomorrow') dateInput.value = getLocalDateStr(1);
+            else if (preset === 'dayAfter') dateInput.value = getLocalDateStr(2);
+            else if (preset === 'yesterday') dateInput.value = getLocalDateStr(-1);
+            renderPlans();
+        }
+
+        function handleSubjectChange() {
+            const val = document.getElementById('subjectSelect').value;
+            const customGroup = document.getElementById('customSubjectGroup');
+            const customInput = document.getElementById('customSubjectInput');
+            if (val === 'Khác') {
+                customGroup.classList.remove('hidden');
+                customInput.required = true;
+            } else {
+                customGroup.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        function toggleQuantityFields() {
+            const checked = document.getElementById('quantityToggle').checked;
+            document.getElementById('quantityFields').classList.toggle('hidden', !checked);
+        }
+
+        function toggleStartTimeField() {
+            const checked = document.getElementById('startTimeToggle').checked;
+            const group = document.getElementById('startTimeGroup');
+            const input = document.getElementById('startTimeInput');
+            group.classList.toggle('hidden', !checked);
+            input.required = checked;
+            if (checked && !input.value) {
+                const now = new Date();
+                input.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            }
+        }
+
+        function toggleLimitFields() {
+            const checked = document.getElementById('limitToggle').checked;
+            document.getElementById('limitFields').classList.toggle('hidden', !checked);
+        }
+
+        function addPlan(event) {
+            if (event) event.preventDefault();
+            const dateInput = document.getElementById('planDateInput');
+            const date = (dateInput && dateInput.value) ? dateInput.value : getLocalDateStr(0);
+            if (dateInput && !dateInput.value) dateInput.value = date;
+
+            const subjSelect = document.getElementById('subjectSelect').value;
+            const customSubj = document.getElementById('customSubjectInput').value.trim();
+            const subject = (subjSelect === 'Khác' && customSubj) ? customSubj : subjSelect;
+
+            const hasQuantity = document.getElementById('quantityToggle').checked;
+            const qtyAmount = hasQuantity ? parseInt(document.getElementById('quantityAmountInput').value, 10) : null;
+            const qtyUnit = hasQuantity ? document.getElementById('quantityUnitInput').value.trim() : '';
+
+            const hasStartTime = document.getElementById('startTimeToggle').checked;
+            const startTime = hasStartTime ? document.getElementById('startTimeInput').value : '';
+
+            const hasLimit = document.getElementById('limitToggle').checked;
+            const duration = hasLimit ? parseInt(document.getElementById('durationMinutes').value, 10) : null;
+            const reminder = parseInt(document.getElementById('reminderSelect').value, 10) || 0;
+
+            const newPlan = {
+                id: Date.now().toString(),
+                date,
+                subject,
+                quantityAmount: (hasQuantity && qtyAmount > 0) ? qtyAmount : null,
+                quantityUnit: (hasQuantity && qtyAmount > 0) ? (qtyUnit || 'mục') : '',
+                startTime: hasStartTime ? startTime : '',
+                duration: (hasLimit && duration > 0) ? duration : null,
+                reminder,
+                completed: false
+            };
+
+            appState.plans.push(newPlan);
+            saveLocalStorage();
+            renderPlans();
+
+            document.getElementById('customSubjectInput').value = '';
+            document.getElementById('quantityAmountInput').value = '';
+            document.getElementById('quantityUnitInput').value = '';
+            document.getElementById('durationMinutes').value = '';
+            showToast(`Đã thêm "${subject}" vào kế hoạch!`, '📝');
+        }
+
+        function togglePlanComplete(planId) {
+            const plan = appState.plans.find(p => p.id === planId);
+            if (!plan) return;
+            plan.completed = !plan.completed;
+            if (plan.completed) {
+                addTrophies(2, `Hoàn thành "${plan.subject}"`);
+            } else {
+                addTrophies(-2);
+                showToast(`Đã chuyển "${plan.subject}" về chưa hoàn thành.`, '↩️');
+            }
+            saveLocalStorage();
+            renderPlans();
+        }
+
+        function deletePlan(planId) {
+            appState.plans = appState.plans.filter(p => p.id !== planId);
+            saveLocalStorage();
+            renderPlans();
+            showToast('Đã xóa mục kế hoạch.', '🗑️');
+        }
+
+        // --- CHỈNH SỬA NHIỆM VỤ KẾ HOẠCH ---
+        function toggleEditQuantityFields() {
+            const checked = document.getElementById('editQuantityToggle').checked;
+            document.getElementById('editQuantityFields').classList.toggle('hidden', !checked);
+        }
+
+        function toggleEditStartTimeField() {
+            const checked = document.getElementById('editStartTimeToggle').checked;
+            const group = document.getElementById('editStartTimeGroup');
+            const input = document.getElementById('editStartTimeInput');
+            group.classList.toggle('hidden', !checked);
+            input.required = checked;
+            if (checked && !input.value) {
+                const now = new Date();
+                input.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            }
+        }
+
+        function toggleEditLimitFields() {
+            const checked = document.getElementById('editLimitToggle').checked;
+            document.getElementById('editLimitFields').classList.toggle('hidden', !checked);
+        }
+
+        function openEditPlanModal(planId) {
+            const plan = appState.plans.find(p => p.id === planId);
+            if (!plan) return;
+
+            document.getElementById('editPlanId').value = plan.id;
+            document.getElementById('editPlanDateInput').value = plan.date || getLocalDateStr(0);
+            document.getElementById('editPlanSubjectInput').value = plan.subject || '';
+
+            const hasQty = Boolean(plan.quantityAmount && plan.quantityAmount > 0);
+            document.getElementById('editQuantityToggle').checked = hasQty;
+            document.getElementById('editQuantityAmountInput').value = hasQty ? plan.quantityAmount : '';
+            document.getElementById('editQuantityUnitInput').value = hasQty ? (plan.quantityUnit || '') : '';
+            toggleEditQuantityFields();
+
+            const hasStart = Boolean(plan.startTime);
+            document.getElementById('editStartTimeToggle').checked = hasStart;
+            document.getElementById('editStartTimeInput').value = hasStart ? plan.startTime : '';
+            toggleEditStartTimeField();
+
+            const hasLimit = Boolean(plan.duration && plan.duration > 0);
+            document.getElementById('editLimitToggle').checked = hasLimit;
+            document.getElementById('editDurationMinutes').value = hasLimit ? plan.duration : '';
+            toggleEditLimitFields();
+
+            document.getElementById('editReminderSelect').value = String(plan.reminder || 0);
+
+            document.getElementById('editPlanModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditPlanModal() {
+            document.getElementById('editPlanModal').classList.add('hidden');
+        }
+
+        function saveEditedPlan(event) {
+            if (event) event.preventDefault();
+            const planId = document.getElementById('editPlanId').value;
+            const plan = appState.plans.find(p => p.id === planId);
+            if (!plan) return;
+
+            const newDate = document.getElementById('editPlanDateInput').value || plan.date;
+            const newSubject = document.getElementById('editPlanSubjectInput').value.trim();
+            if (!newSubject) return;
+
+            const hasQty = document.getElementById('editQuantityToggle').checked;
+            const qtyAmount = hasQty ? parseInt(document.getElementById('editQuantityAmountInput').value, 10) : null;
+            const qtyUnit = hasQty ? document.getElementById('editQuantityUnitInput').value.trim() : '';
+
+            const hasStart = document.getElementById('editStartTimeToggle').checked;
+            const startTime = hasStart ? document.getElementById('editStartTimeInput').value : '';
+
+            const hasLimit = document.getElementById('editLimitToggle').checked;
+            const duration = hasLimit ? parseInt(document.getElementById('editDurationMinutes').value, 10) : null;
+
+            const reminder = parseInt(document.getElementById('editReminderSelect').value, 10) || 0;
+
+            plan.date = newDate;
+            plan.subject = newSubject;
+            plan.quantityAmount = (hasQty && qtyAmount > 0) ? qtyAmount : null;
+            plan.quantityUnit = (hasQty && qtyAmount > 0) ? (qtyUnit || 'mục') : '';
+            plan.startTime = hasStart ? startTime : '';
+            plan.duration = (hasLimit && duration > 0) ? duration : null;
+            plan.reminder = reminder;
+
+            saveLocalStorage();
+            renderPlans();
+            closeEditPlanModal();
+            showToast(`Đã cập nhật nhiệm vụ "${newSubject}"!`, '✏️');
+        }
+
+        function renderPlans() {
+            const dateInput = document.getElementById('planDateInput');
+            const selectedDate = (dateInput && dateInput.value) ? dateInput.value : getLocalDateStr(0);
+            const dayPlans = appState.plans.filter(p => p.date === selectedDate);
+
+            const uncompleted = dayPlans.filter(p => !p.completed);
+            const completed = dayPlans.filter(p => p.completed);
+
+            const badgeEl = document.getElementById('completedBadge');
+            if (badgeEl) badgeEl.innerText = `${completed.length}/${dayPlans.length} Đã xong`;
+
+            const uncompCountEl = document.getElementById('uncompletedCount');
+            if (uncompCountEl) uncompCountEl.innerText = uncompleted.length;
+
+            const compCountEl = document.getElementById('completedCount');
+            if (compCountEl) compCountEl.innerText = completed.length;
+
+            const emptyState = document.getElementById('emptyPlanState');
+            const uncompletedSec = document.getElementById('uncompletedSection');
+            const completedSec = document.getElementById('completedSection');
+            if (!emptyState || !uncompletedSec || !completedSec) return;
+
+            if (dayPlans.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                uncompletedSec.classList.add('hidden');
+                completedSec.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+            uncompletedSec.classList.remove('hidden');
+            completedSec.classList.remove('hidden');
+
+            const buildCardHtml = (plan) => {
+                const timeTag = plan.startTime
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold">⏰ ${escapeHtml(plan.startTime)}</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold">🕒 Linh hoạt</span>`;
+
+                const qtyTag = plan.quantityAmount
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-[11px] font-bold">🎯 ${plan.quantityAmount} ${escapeHtml(plan.quantityUnit)}</span>`
+                    : '';
+
+                const durTag = plan.duration
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold">⏳ ${plan.duration} phút</span>`
+                    : '';
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${plan.completed ? 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-700/60 opacity-75' : 'bg-white dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 shadow-2xs'} transition-all">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <button onclick="togglePlanComplete('${plan.id}')" class="mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${plan.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-500 hover:border-emerald-500'}">
+                                ${plan.completed ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                            </button>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate ${plan.completed ? 'line-through text-slate-400' : ''}">${escapeHtml(plan.subject)}</p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    ${timeTag}
+                                    ${qtyTag}
+                                    ${durTag}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openEditPlanModal('${plan.id}')" class="p-2 rounded-xl text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/30 transition-all" title="Chỉnh sửa nhiệm vụ">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deletePlan('${plan.id}')" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all" title="Xóa">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const uncompListEl = document.getElementById('uncompletedPlanList');
+            if (uncompListEl) {
+                uncompListEl.innerHTML = uncompleted.length
+                    ? uncompleted.map(buildCardHtml).join('')
+                    : `<p class="text-xs text-slate-400 italic py-2">Tất cả mục tiêu trong ngày đã hoàn thành!</p>`;
+            }
+
+            const compListEl = document.getElementById('completedPlanList');
+            if (compListEl) {
+                compListEl.innerHTML = completed.length
+                    ? completed.map(buildCardHtml).join('')
+                    : `<p class="text-xs text-slate-400 italic py-2">Chưa có mục nào hoàn thành.</p>`;
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- TAB 2: ĐỒNG HỒ BẤM GIỜ ---
+        function getCurrentElapsedMs() {
+            if (appState.timerState.isRunning && appState.timerState.startTime) {
+                return Math.max(0, Date.now() - appState.timerState.startTime);
+            }
+            return appState.timerState.elapsedMs || 0;
+        }
+
+        function getSelectedTimerSubject() {
+            const sel = document.getElementById('timerSubjectSelect');
+            const customInp = document.getElementById('timerCustomSubjectInput');
+            if (!sel) return appState.timerState.subject || 'Toán';
+            if (sel.value === 'Khác') {
+                const customVal = customInp ? customInp.value.trim() : '';
+                return customVal || 'Tự nhập';
+            }
+            return sel.value;
+        }
+
+        function handleTimerSubjectChange() {
+            const sel = document.getElementById('timerSubjectSelect');
+            const customInp = document.getElementById('timerCustomSubjectInput');
+            if (sel && customInp) {
+                if (sel.value === 'Khác') {
+                    customInp.classList.remove('hidden');
+                    customInp.focus();
+                } else {
+                    customInp.classList.add('hidden');
+                }
+            }
+            appState.timerState.subject = getSelectedTimerSubject();
+            saveLocalStorage();
+        }
+
+        function handleTimerCustomSubjectInput() {
+            appState.timerState.subject = getSelectedTimerSubject();
+            saveLocalStorage();
+        }
+
+        function restoreTimerState() {
+            if (appState.timerState.isRunning && appState.timerState.startTime) {
+                updateTimerUIState(true);
+                runTimerLoop();
+            } else {
+                const secs = Math.floor((appState.timerState.elapsedMs || 0) / 1000);
+                updateTimerUIState(false);
+                updateTimerDisplay(secs);
+            }
+        }
+
+        function updateTimerUIState(running) {
+            const btnStart = document.getElementById('btnStartTimer');
+            const btnPause = document.getElementById('btnPauseTimer');
+            const subtext = document.getElementById('timerSubtext');
+
+            if (running) {
+                if (btnStart) btnStart.classList.add('hidden');
+                if (btnPause) btnPause.classList.remove('hidden');
+                if (subtext) {
+                    subtext.innerText = 'ĐANG TẬP TRUNG...';
+                    subtext.className = 'text-xs font-extrabold text-emerald-500 mt-2 uppercase tracking-widest animate-pulse';
+                }
+            } else {
+                if (btnStart) btnStart.classList.remove('hidden');
+                if (btnPause) btnPause.classList.add('hidden');
+                const hasElapsed = (appState.timerState.elapsedMs || 0) > 0;
+                if (subtext) {
+                    subtext.innerText = hasElapsed ? 'ĐÃ TẠM DỪNG' : 'SẴN SÀNG';
+                    subtext.className = 'text-xs font-bold text-slate-400 mt-2 uppercase tracking-widest';
+                }
+            }
+        }
+
+        function updateTimerDisplay(totalSeconds) {
+            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            const displayEl = document.getElementById('timerDisplay');
+            if (displayEl) displayEl.innerText = `${hrs}:${mins}:${secs}`;
+
+            const circle = document.getElementById('timerProgressCircle');
+            if (circle) {
+                const circumference = 276.46;
+                const cycleProgress = (totalSeconds % 3600) / 3600;
+                const offset = circumference - cycleProgress * circumference;
+                circle.style.strokeDashoffset = offset;
+            }
+        }
+
+        function updateTimerDisplay(totalSeconds) {
+            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').innerText = `${hrs}:${mins}:${secs}`;
+
+            const circle = document.getElementById('timerProgressCircle');
+            const circumference = 276.46;
+            const cycleProgress = (totalSeconds % 3600) / 3600;
+            const offset = circumference - cycleProgress * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function runTimerLoop() {
+            if (timerInterval) clearInterval(timerInterval);
+            const tick = () => {
+                const elapsedMs = getCurrentElapsedMs();
+                const totalSeconds = Math.floor(elapsedMs / 1000);
+                updateTimerDisplay(totalSeconds);
+
+                const completedHours = Math.floor(totalSeconds / 3600);
+                if (completedHours > (appState.timerState.rewardedCycles || 0)) {
+                    const diff = completedHours - (appState.timerState.rewardedCycles || 0);
+                    appState.timerState.rewardedCycles = completedHours;
+                    addTrophies(diff * 10, `Tuyệt vời! Bạn đã học liên tục ${completedHours} giờ`);
+                    saveLocalStorage();
+                }
+            };
+            tick();
+            timerInterval = setInterval(tick, 500);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && appState.timerState.isRunning) {
+                const totalSeconds = Math.floor(getCurrentElapsedMs() / 1000);
+                updateTimerDisplay(totalSeconds);
+            }
+        });
+
+        function startTimer() {
+            const currentElapsed = appState.timerState.elapsedMs || 0;
+            if (!appState.timerState.sessionStartClock) {
+                appState.timerState.sessionStartClock = Date.now();
+            }
+            appState.timerState.isRunning = true;
+            appState.timerState.startTime = Date.now() - currentElapsed;
+            appState.timerState.subject = getSelectedTimerSubject();
+            saveLocalStorage();
+
+            updateTimerUIState(true);
+            runTimerLoop();
+        }
+
+        function pauseTimer() {
+            if (!appState.timerState.isRunning) return;
+            appState.timerState.elapsedMs = getCurrentElapsedMs();
+            appState.timerState.isRunning = false;
+            appState.timerState.startTime = null;
+            if (timerInterval) clearInterval(timerInterval);
+            saveLocalStorage();
+            updateTimerUIState(false);
+            updateTimerDisplay(Math.floor(appState.timerState.elapsedMs / 1000));
+        }
+
+        function stopTimer() {
+            const finalElapsedMs = getCurrentElapsedMs();
+            const totalSeconds = Math.floor(finalElapsedMs / 1000);
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            if (totalSeconds >= 5) {
+                const now = new Date();
+                const startClock = appState.timerState.sessionStartClock ? new Date(appState.timerState.sessionStartClock) : new Date(now.getTime() - finalElapsedMs);
+                const fmtClock = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+                const cupsEarned = (appState.timerState.rewardedCycles || 0) * 10;
+                const subject = getSelectedTimerSubject();
+
+                appState.studySessions.unshift({
+                    id: Date.now().toString(),
+                    date: getLocalDateStr(0),
+                    timeRange: `${fmtClock(startClock)} - ${fmtClock(now)}`,
+                    subject,
+                    durationSeconds: totalSeconds,
+                    cupsEarned
+                });
+
+                showToast(`Đã lưu phiên học ${subject}: ${formatDurationText(totalSeconds)}!`, '⏱️');
+            } else if (totalSeconds > 0) {
+                showToast('Phiên học dưới 5 giây nên không được lưu vào lịch sử.', 'ℹ️');
+            }
+
+            appState.timerState = {
+                isRunning: false,
+                startTime: null,
+                sessionStartClock: null,
+                elapsedMs: 0,
+                rewardedCycles: 0,
+                subject: getSelectedTimerSubject()
+            };
+
+            saveLocalStorage();
+            updateTimerUIState(false);
+            updateTimerDisplay(0);
+            renderStats();
+            renderHistory();
+        }
+
+        function renderStats() {
+            const todayStr = getLocalDateStr(0);
+            const todaySessions = appState.studySessions.filter(s => s.date === todayStr);
+
+            const totalSecs = todaySessions.reduce((acc, s) => acc + (s.durationSeconds || 0), 0);
+            const totalCups = todaySessions.reduce((acc, s) => acc + (s.cupsEarned || 0), 0);
+
+            const totalTimeEl = document.getElementById('totalStudyTimeToday');
+            if (totalTimeEl) totalTimeEl.innerText = formatDurationText(totalSecs);
+
+            const cupsTodayEl = document.getElementById('timerCupsEarned');
+            if (cupsTodayEl) cupsTodayEl.innerText = `${totalCups} Cúp hôm nay`;
+
+            const listEl = document.getElementById('subjectStatsList');
+            if (!listEl) return;
+            if (todaySessions.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-8">Chưa có phiên bấm giờ nào hoàn thành hôm nay.</p>`;
+                return;
+            }
+
+            const bySubject = {};
+            todaySessions.forEach(s => {
+                bySubject[s.subject] = (bySubject[s.subject] || 0) + s.durationSeconds;
+            });
+
+            listEl.innerHTML = Object.entries(bySubject)
+                .sort((a, b) => b[1] - a[1])
+                .map(([subj, secs]) => {
+                    const pct = totalSecs > 0 ? Math.round((secs / totalSecs) * 100) : 0;
+                    return `
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/60 dark:border-slate-600/60">
+                            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                                <span class="text-slate-800 dark:text-slate-100">${escapeHtml(subj)}</span>
+                                <span class="text-emerald-600 dark:text-emerald-400">${formatDurationText(secs)} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-600 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // --- TAB 3: THỜI KHÓA BIỂU TUẦN ---
+        const weekDaysConfig = [
+            { key: 'Mon', label: 'Thứ 2' },
+            { key: 'Tue', label: 'Thứ 3' },
+            { key: 'Wed', label: 'Thứ 4' },
+            { key: 'Thu', label: 'Thứ 5' },
+            { key: 'Fri', label: 'Thứ 6' },
+            { key: 'Sat', label: 'Thứ 7' },
+            { key: 'Sun', label: 'Chủ Nhật' }
+        ];
+
+        const lessonColorStyles = {
+            emerald: 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200',
+            sky: 'bg-sky-50 dark:bg-sky-900/30 border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200',
+            amber: 'bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
+            rose: 'bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+        };
+
+        function openAddLessonModal() {
+            document.getElementById('lessonModal').classList.remove('hidden');
+        }
+
+        function closeLessonModal() {
+            document.getElementById('lessonModal').classList.add('hidden');
+        }
+
+        function saveTimetableLesson(event) {
+            if (event) event.preventDefault();
+            const day = document.getElementById('modalDaySelect').value;
+            const subject = document.getElementById('modalSubjectInput').value.trim();
+            if (!subject) return;
+
+            const colorEl = document.querySelector('input[name="lessonColor"]:checked');
+            const color = colorEl ? colorEl.value : 'emerald';
+
+            if (!appState.timetable[day]) appState.timetable[day] = [];
+            appState.timetable[day].push({
+                id: Date.now().toString(),
+                subject,
+                color
+            });
+
+            saveLocalStorage();
+            renderTimetable();
+            document.getElementById('modalSubjectInput').value = '';
+            closeLessonModal();
+            showToast(`Đã thêm "${subject}" vào thời khóa biểu!`, '📅');
+        }
+
+        function deleteTimetableLesson(day, lessonId) {
+            if (!appState.timetable[day]) return;
+            appState.timetable[day] = appState.timetable[day].filter(l => l.id !== lessonId);
+            saveLocalStorage();
+            renderTimetable();
+        }
+
+        function renderTimetable() {
+            const grid = document.getElementById('timetableGrid');
+            if (!grid) return;
+
+            grid.innerHTML = weekDaysConfig.map(dayObj => {
+                const lessons = appState.timetable[dayObj.key] || [];
+                const lessonsHtml = lessons.length
+                    ? lessons.map(item => {
+                        const styleClass = lessonColorStyles[item.color] || lessonColorStyles.emerald;
+                        return `
+                            <div class="p-2.5 rounded-xl border ${styleClass} relative group transition-all">
+                                <p class="text-xs font-extrabold pr-4 leading-snug">${escapeHtml(item.subject)}</p>
+                                <button onclick="deleteTimetableLesson('${dayObj.key}', '${item.id}')" class="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 transition-opacity" title="Xóa tiết">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<p class="text-[11px] text-slate-400 italic text-center py-6">Trống</p>`;
+
+                return `
+                    <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-700/30 border border-slate-200/70 dark:border-slate-700 p-3 flex flex-col min-h-[240px]">
+                        <div class="text-center pb-2 mb-2.5 border-b border-slate-200/70 dark:border-slate-600">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">${dayObj.label}</span>
+                        </div>
+                        <div class="space-y-2 flex-1">
+                            ${lessonsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- TAB 4: LỊCH SỬ & THỐNG KÊ HỌC TẬP ---
+        function handleHistoryFilterChange() {
+            const filterVal = document.getElementById('historyDateFilter')?.value || 'all';
+            const customInput = document.getElementById('historyCustomDateInput');
+            if (customInput) {
+                if (filterVal === 'custom') {
+                    customInput.classList.remove('hidden');
+                    if (!customInput.value) customInput.value = getLocalDateStr(0);
+                } else {
+                    customInput.classList.add('hidden');
+                }
+            }
+            renderHistory();
+        }
+
+        function deleteHistorySession(sessionId) {
+            const session = appState.studySessions.find(s => s.id === sessionId);
+            if (!session) return;
+
+            const cupsToDeduct = Number(session.cupsEarned) || 0;
+            appState.studySessions = appState.studySessions.filter(s => s.id !== sessionId);
+            if (cupsToDeduct > 0) {
+                addTrophies(-cupsToDeduct);
+            }
+
+            saveLocalStorage();
+            renderStats();
+            renderHistory();
+            showToast(
+                cupsToDeduct > 0
+                    ? `Đã xóa phiên học và trừ ${cupsToDeduct} Cúp 🏆`
+                    : 'Đã xóa phiên học khỏi lịch sử.',
+                '🗑️'
+            );
+        }
+
+        function openClearHistoryModal() {
+            const modal = document.getElementById('clearHistoryModal');
+            if (modal) modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeClearHistoryModal() {
+            const modal = document.getElementById('clearHistoryModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmClearHistory() {
+            const totalCupsToDeduct = appState.studySessions.reduce((acc, s) => acc + (Number(s.cupsEarned) || 0), 0);
+            appState.studySessions = [];
+            if (totalCupsToDeduct > 0) {
+                addTrophies(-totalCupsToDeduct);
+            }
+            saveLocalStorage();
+            renderStats();
+            renderHistory();
+            closeClearHistoryModal();
+            showToast(
+                totalCupsToDeduct > 0
+                    ? `Đã xóa toàn bộ lịch sử và trừ ${totalCupsToDeduct} Cúp 🏆`
+                    : 'Đã xóa toàn bộ lịch sử học tập.',
+                '🗑️'
+            );
+        }
+
+        function renderStudyBarChart() {
+            const container = document.getElementById('studyBarChartContainer');
+            if (!container) return;
+
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const dStr = getLocalDateStr(-i);
+                const totalSecs = appState.studySessions
+                    .filter(s => s.date === dStr)
+                    .reduce((acc, s) => acc + (s.durationSeconds || 0), 0);
+                days.push({
+                    label: dStr.slice(5).split('-').reverse().join('/'),
+                    secs: totalSecs
+                });
+            }
+
+            const maxSecs = Math.max(...days.map(d => d.secs), 60);
+            container.innerHTML = `
+                <div class="grid grid-cols-7 gap-2 items-end h-28 pt-4">
+                    ${days.map(d => {
+                        const pct = Math.max(6, Math.round((d.secs / maxSecs) * 100));
+                        const mins = Math.round(d.secs / 60);
+                        return `
+                            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                                <span class="text-[10px] font-bold text-slate-500">${mins > 0 ? mins + 'p' : ''}</span>
+                                <div class="w-full max-w-[32px] bg-emerald-500/85 dark:bg-emerald-500 rounded-t-lg transition-all" style="height: ${d.secs > 0 ? pct : 6}%"></div>
+                                <span class="text-[10px] font-bold text-slate-400">${d.label}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderHistory() {
+            const filterVal = document.getElementById('historyDateFilter')?.value || 'all';
+            const customDate = document.getElementById('historyCustomDateInput')?.value || getLocalDateStr(0);
+
+            let filtered = [...appState.studySessions];
+            if (filterVal === 'today') {
+                filtered = filtered.filter(s => s.date === getLocalDateStr(0));
+            } else if (filterVal === 'custom') {
+                filtered = filtered.filter(s => s.date === customDate);
+            }
+
+            const totalSecs = filtered.reduce((acc, s) => acc + (s.durationSeconds || 0), 0);
+            const totalCups = filtered.reduce((acc, s) => acc + (Number(s.cupsEarned) || 0), 0);
+
+            const totalTimeEl = document.getElementById('historyTotalTime');
+            const totalSessEl = document.getElementById('historyTotalSessions');
+            const totalCupsEl = document.getElementById('historyTotalCups');
+            if (totalTimeEl) totalTimeEl.innerText = formatDurationText(totalSecs);
+            if (totalSessEl) totalSessEl.innerText = `${filtered.length} phiên`;
+            if (totalCupsEl) totalCupsEl.innerText = `${totalCups} 🏆`;
+
+            renderStudyBarChart();
+
+            const tbody = document.getElementById('historyTableBody');
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-xs text-slate-400 italic">Chưa có dữ liệu lịch sử học tập nào.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => `
+                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors">
+                    <td class="py-3 px-4 font-semibold text-slate-600 dark:text-slate-300">${formatDisplayDate(s.date)}</td>
+                    <td class="py-3 px-4 text-slate-500">${escapeHtml(s.timeRange || '--:--')}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-100">${escapeHtml(s.subject)}</td>
+                    <td class="py-3 px-4 font-bold text-emerald-600 dark:text-emerald-400">${formatDurationText(s.durationSeconds || 0)}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-amber-600">+${Number(s.cupsEarned) || 0} 🏆</td>
+                    <td class="py-3 px-4 text-center">
+                        <button type="button" onclick="deleteHistorySession('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all" title="Xóa phiên này">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- TAB 5: GHI CHÚ KIỂU THIS PC / FILE EXPLORER ---
+        function normalizeNoteFoldersState() {
+            if (!Array.isArray(appState.noteFolders)) {
+                appState.noteFolders = [];
+            }
+            appState.noteFolders = appState.noteFolders.map(folder => ({
+                id: folder.id || String(Date.now() + Math.random()),
+                name: folder.name || 'Thư mục mới',
+                notes: Array.isArray(folder.notes) ? folder.notes : []
+            }));
+            if (!appState.notesData) {
+                appState.notesData = { activeSubjectId: null, subjects: appState.noteFolders };
+            } else {
+                appState.notesData.subjects = appState.noteFolders;
+            }
+        }
+
+        function getActiveNoteFolder() {
+            normalizeNoteFoldersState();
+            const activeId = appState.notesData?.activeSubjectId;
+            if (!activeId) return null;
+            return appState.noteFolders.find(f => f.id === activeId) || null;
+        }
+
+        function navigateExplorerRoot() {
+            appState.notesData.activeSubjectId = null;
+            saveLocalStorage();
+            renderNotesSection();
+        }
+
+        function navigateExplorerBack() {
+            navigateExplorerRoot();
+        }
+
+        function openNoteFolder(folderId) {
+            appState.notesData.activeSubjectId = folderId;
+            cancelCreateNewFolder();
+            saveLocalStorage();
+            renderNotesSection();
+        }
+
+        function promptCreateNewFolder() {
+            const bar = document.getElementById('inlineNewFolderBar');
+            const input = document.getElementById('inlineNewFolderInput');
+            if (!bar || !input) return;
+            bar.classList.remove('hidden');
+            input.value = '';
+            input.focus();
+            lucide.createIcons();
+        }
+
+        function cancelCreateNewFolder() {
+            const bar = document.getElementById('inlineNewFolderBar');
+            const input = document.getElementById('inlineNewFolderInput');
+            if (bar) bar.classList.add('hidden');
+            if (input) input.value = '';
+        }
+
+        function handleInlineFolderKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                confirmCreateNewFolder();
+            } else if (event.key === 'Escape') {
+                cancelCreateNewFolder();
+            }
+        }
+
+        function confirmCreateNewFolder() {
+            const input = document.getElementById('inlineNewFolderInput');
+            const name = (input?.value || '').trim();
+            if (!name) {
+                showToast('Vui lòng nhập tên thư mục!', '📁');
+                return;
+            }
+            normalizeNoteFoldersState();
+            const newFolder = {
+                id: Date.now().toString(),
+                name,
+                notes: []
+            };
+            appState.noteFolders.push(newFolder);
+            appState.notesData.subjects = appState.noteFolders;
+            cancelCreateNewFolder();
+            saveLocalStorage();
+            renderNotesSection();
+            showToast(`Đã tạo thư mục "${name}"!`, '📁');
+        }
+
+        function openRenameFolderModal(event, folderId) {
+            if (event) event.stopPropagation();
+            const folder = appState.noteFolders.find(f => f.id === folderId);
+            if (!folder) return;
+            document.getElementById('renameFolderIdInput').value = folder.id;
+            document.getElementById('renameFolderNameInput').value = folder.name;
+            document.getElementById('renameFolderModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeRenameFolderModal() {
+            document.getElementById('renameFolderModal').classList.add('hidden');
+        }
+
+        function saveRenamedFolder(event) {
+            if (event) event.preventDefault();
+            const folderId = document.getElementById('renameFolderIdInput').value;
+            const newName = document.getElementById('renameFolderNameInput').value.trim();
+            if (!newName) return;
+            const folder = appState.noteFolders.find(f => f.id === folderId);
+            if (folder) {
+                folder.name = newName;
+                saveLocalStorage();
+                renderNotesSection();
+                showToast(`Đã đổi tên thư mục thành "${newName}"!`, '✏️');
+            }
+            closeRenameFolderModal();
+        }
+
+        function deleteNoteFolder(event, folderId) {
+            if (event) event.stopPropagation();
+            appState.noteFolders = appState.noteFolders.filter(f => f.id !== folderId);
+            appState.notesData.subjects = appState.noteFolders;
+            if (appState.notesData.activeSubjectId === folderId) {
+                appState.notesData.activeSubjectId = null;
+            }
+            saveLocalStorage();
+            renderNotesSection();
+            showToast('Đã xóa thư mục.', '🗑️');
+        }
+
+        function openNoteEditorModal(noteId) {
+            const folder = getActiveNoteFolder();
+            if (!folder) return;
+
+            const modal = document.getElementById('noteEditorModal');
+            const titleHeader = document.getElementById('noteModalHeaderTitle');
+            const subHeader = document.getElementById('noteModalFolderSubtitle');
+            const idInput = document.getElementById('modalEditingNoteId');
+            const titleInput = document.getElementById('modalNoteTitleInput');
+            const contentInput = document.getElementById('modalNoteContentInput');
+            const delBtn = document.getElementById('btnModalDeleteNote');
+
+            subHeader.innerText = `Thư mục: ${folder.name}`;
+
+            if (noteId) {
+                const note = folder.notes.find(n => n.id === noteId);
+                if (!note) return;
+                titleHeader.innerText = 'Chỉnh Sửa Ghi Chú';
+                idInput.value = note.id;
+                titleInput.value = note.title || '';
+                contentInput.value = note.content || '';
+                delBtn.classList.remove('hidden');
+            } else {
+                titleHeader.innerText = 'Tạo Ghi Chú Mới';
+                idInput.value = '';
+                titleInput.value = '';
+                contentInput.value = '';
+                delBtn.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeNoteEditorModal() {
+            document.getElementById('noteEditorModal').classList.add('hidden');
+        }
+
+        function saveNoteFromModal(event) {
+            if (event) event.preventDefault();
+            const folder = getActiveNoteFolder();
+            if (!folder) return;
+
+            const noteId = document.getElementById('modalEditingNoteId').value;
+            const title = document.getElementById('modalNoteTitleInput').value.trim();
+            const content = document.getElementById('modalNoteContentInput').value.trim();
+            if (!title || !content) return;
+
+            const nowStr = new Date().toLocaleDateString('vi-VN');
+            if (noteId) {
+                const existing = folder.notes.find(n => n.id === noteId);
+                if (existing) {
+                    existing.title = title;
+                    existing.content = content;
+                    existing.updatedAt = nowStr;
+                }
+                showToast('Đã cập nhật tệp ghi chú!', '📝');
+            } else {
+                folder.notes.unshift({
+                    id: Date.now().toString(),
+                    title,
+                    content,
+                    updatedAt: nowStr
+                });
+                showToast('Đã tạo tệp ghi chú mới!', '📄');
+            }
+
+            saveLocalStorage();
+            renderNotesSection();
+            closeNoteEditorModal();
+        }
+
+        function deleteNoteFromModal() {
+            const folder = getActiveNoteFolder();
+            const noteId = document.getElementById('modalEditingNoteId').value;
+            if (!folder || !noteId) return;
+            folder.notes = folder.notes.filter(n => n.id !== noteId);
+            saveLocalStorage();
+            renderNotesSection();
+            closeNoteEditorModal();
+            showToast('Đã xóa tệp ghi chú.', '🗑️');
+        }
+
+        function renderNotesSection() {
+            normalizeNoteFoldersState();
+            const activeFolder = getActiveNoteFolder();
+
+            const backBtn = document.getElementById('explorerBackBtn');
+            const crumbFolder = document.getElementById('explorerBreadcrumbFolder');
+            const crumbName = document.getElementById('explorerCurrentFolderName');
+            const btnNewFolder = document.getElementById('btnExplorerNewFolder');
+            const btnNewNote = document.getElementById('btnExplorerNewNote');
+            const rootView = document.getElementById('explorerRootView');
+            const contentView = document.getElementById('explorerFolderContentView');
+
+            if (!rootView || !contentView) return;
+
+            if (!activeFolder) {
+                if (backBtn) backBtn.disabled = true;
+                if (crumbFolder) { crumbFolder.classList.add('hidden'); crumbFolder.classList.remove('flex'); }
+                if (btnNewFolder) btnNewFolder.classList.remove('hidden');
+                if (btnNewNote) btnNewNote.classList.add('hidden');
+
+                rootView.classList.remove('hidden');
+                contentView.classList.add('hidden');
+
+                const folders = appState.noteFolders;
+                const countLabel = document.getElementById('explorerFolderCountLabel');
+                if (countLabel) countLabel.innerText = `${folders.length} thư mục`;
+
+                const grid = document.getElementById('explorerFoldersGrid');
+                const emptyState = document.getElementById('explorerEmptyFoldersState');
+
+                if (folders.length === 0) {
+                    grid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    emptyState.classList.add('flex');
+                } else {
+                    emptyState.classList.add('hidden');
+                    emptyState.classList.remove('flex');
+                    grid.innerHTML = folders.map(f => `
+                        <div onclick="openNoteFolder('${f.id}')" class="group cursor-pointer p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-700/40 hover:bg-amber-50/80 dark:hover:bg-amber-900/20 border border-slate-200/80 dark:border-slate-600 hover:border-amber-300 transition-all relative flex flex-col items-center text-center">
+                            <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+                                <button type="button" onclick="openRenameFolderModal(event, '${f.id}')" class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-amber-600 shadow-2xs" title="Đổi tên">
+                                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                                </button>
+                                <button type="button" onclick="deleteNoteFolder(event, '${f.id}')" class="p-1.5 rounded-lg bg-white/90 dark:bg-slate-800 text-slate-500 hover:text-red-600 shadow-2xs" title="Xóa thư mục">
+                                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100/90 dark:bg-amber-900/40 text-amber-500 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                                <i data-lucide="folder" class="w-7 h-7 fill-amber-400/50"></i>
+                            </div>
+                            <p class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 line-clamp-1 w-full">${escapeHtml(f.name)}</p>
+                            <span class="text-[11px] font-semibold text-slate-400 mt-0.5">${f.notes.length} ghi chú</span>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                if (backBtn) backBtn.disabled = false;
+                if (crumbFolder) { crumbFolder.classList.remove('hidden'); crumbFolder.classList.add('flex'); }
+                if (crumbName) crumbName.innerText = activeFolder.name;
+                if (btnNewFolder) btnNewFolder.classList.add('hidden');
+                if (btnNewNote) btnNewNote.classList.remove('hidden');
+
+                rootView.classList.add('hidden');
+                contentView.classList.remove('hidden');
+
+                const notes = activeFolder.notes || [];
+                const noteCountLabel = document.getElementById('explorerNoteCountLabel');
+                if (noteCountLabel) noteCountLabel.innerText = `${notes.length} ghi chú`;
+
+                const notesGrid = document.getElementById('explorerNotesGrid');
+                const emptyNotes = document.getElementById('explorerEmptyNotesState');
+
+                if (notes.length === 0) {
+                    notesGrid.innerHTML = '';
+                    emptyNotes.classList.remove('hidden');
+                    emptyNotes.classList.add('flex');
+                } else {
+                    emptyNotes.classList.add('hidden');
+                    emptyNotes.classList.remove('flex');
+                    notesGrid.innerHTML = notes.map(n => `
+                        <div onclick="openNoteEditorModal('${n.id}')" class="cursor-pointer p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-700/40 hover:bg-emerald-50/70 dark:hover:bg-emerald-900/20 border border-slate-200/80 dark:border-slate-600 hover:border-emerald-300 transition-all flex flex-col justify-between min-h-[135px]">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                        <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(n.title)}</h4>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-300 line-clamp-3 whitespace-pre-line leading-relaxed">${escapeHtml(n.content)}</p>
+                            </div>
+                            <div class="pt-3 mt-3 border-t border-slate-200/60 dark:border-slate-600/60 flex items-center justify-between text-[10px] font-bold text-slate-400">
+                                <span>Cập nhật: ${escapeHtml(n.updatedAt || '')}</span>
+                                <span class="text-emerald-600">Mở tệp →</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- HỆ THỐNG PHẦN THƯỞNG, THÔNG BÁO & ĐỒNG BỘ TÀI KHOẢN ---
+        function addTrophies(delta, reasonText = '') {
+            appState.trophies = Math.max(0, (appState.trophies || 0) + delta);
+            const trophyEl = document.getElementById('trophyCount');
+            if (trophyEl) trophyEl.innerText = appState.trophies;
+
+            if (delta > 0) {
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
+                }
+                showToast(`${reasonText || 'Chúc mừng!'} (+${delta} Cúp 🏆)`, '🏆');
+            }
+        }
+
+        function showToast(msg, icon = '🎉') {
+            const toast = document.getElementById('toastNotification');
+            const iconEl = document.getElementById('toastIcon');
+            const msgEl = document.getElementById('toastMessage');
+            if (!toast || !iconEl || !msgEl) return;
+
+            iconEl.innerText = icon;
+            msgEl.innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function updateAuthUI() {
+            const btnText = document.getElementById('authButtonText');
+            const loggedOutView = document.getElementById('authLoggedOutView');
+            const loggedInView = document.getElementById('authLoggedInView');
+            const userDisplay = document.getElementById('currentUserEmailDisplay');
+
+            if (appState.user) {
+                if (btnText) btnText.innerText = appState.user.split('@')[0];
+                if (loggedOutView) loggedOutView.classList.add('hidden');
+                if (loggedInView) loggedInView.classList.remove('hidden');
+                if (userDisplay) userDisplay.innerText = appState.user;
+            } else {
+                if (btnText) btnText.innerText = 'Đăng nhập / Đồng bộ';
+                if (loggedOutView) loggedOutView.classList.remove('hidden');
+                if (loggedInView) loggedInView.classList.add('hidden');
+            }
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.remove('hidden');
+            updateAuthUI();
+            lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function handleRegister() {
+            const email = (document.getElementById('authEmailInput')?.value || '').trim();
+            const pass = (document.getElementById('authPasswordInput')?.value || '').trim();
+            if (!email || !pass) {
+                showToast('Vui lòng nhập đầy đủ email và mật khẩu!', '⚠️');
+                return;
+            }
+            appState.user = email;
+            saveLocalStorage();
+            updateAuthUI();
+            closeAuthModal();
+            showToast(`Đã đăng ký và lưu dữ liệu cho ${email}!`, '☁️');
+        }
+
+        function handleLogin() {
+            const email = (document.getElementById('authEmailInput')?.value || '').trim();
+            const pass = (document.getElementById('authPasswordInput')?.value || '').trim();
+            if (!email || !pass) {
+                showToast('Vui lòng nhập email và mật khẩu!', '⚠️');
+                return;
+            }
+            const cloudRaw = localStorage.getItem(`CLOUD_SYNC_${email}`);
+            if (cloudRaw) {
+                try {
+                    const parsed = JSON.parse(cloudRaw);
+                    appState = { ...appState, ...parsed, user: email };
+                } catch (e) {
+                    appState.user = email;
+                }
+            } else {
+                appState.user = email;
+            }
+            saveLocalStorage();
+            loadLocalStorage();
+            normalizeNoteFoldersState();
+            renderPlans();
+            renderStats();
+            renderTimetable();
+            renderHistory();
+            renderNotesSection();
+            applyTheme(appState.theme);
+            updateAuthUI();
+            closeAuthModal();
+            showToast(`Đã đăng nhập tài khoản ${email}!`, '🔄');
+        }
+
+        function handleLogout() {
+            appState.user = null;
+            saveLocalStorage();
+            updateAuthUI();
+            closeAuthModal();
+            showToast('Đã đăng xuất. Dữ liệu vẫn được lưu ngoại tuyến trên máy.', '🔒');
+        }
+
+        function exportBackupJson() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `study-plan-backup-${getLocalDateStr(0)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải xuống tệp sao lưu dữ liệu (.json)!', '📥');
+        }
+
+        function importBackupJson() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json,application/json';
+            input.onchange = (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const imported = JSON.parse(ev.target.result);
+                        appState = { ...appState, ...imported };
+                        saveLocalStorage();
+                        loadLocalStorage();
+                        normalizeNoteFoldersState();
+                        renderPlans();
+                        renderStats();
+                        renderTimetable();
+                        renderHistory();
+                        renderNotesSection();
+                        applyTheme(appState.theme);
+                        updateAuthUI();
+                        closeAuthModal();
+                        showToast('Đã khôi phục toàn bộ dữ liệu từ file sao lưu!', '✅');
+                    } catch (err) {
+                        showToast('Tệp sao lưu JSON không hợp lệ!', '❌');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+    </script>
+</body>
+</html>
